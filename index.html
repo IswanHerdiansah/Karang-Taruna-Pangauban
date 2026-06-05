@@ -167,6 +167,10 @@
       .auth-container { flex-direction: column !important; border-radius: 0 !important; min-height: 100vh !important; width: 100% !important; max-width: 100% !important; box-shadow: none !important; }
       .auth-right { padding: 48px 20px 32px !important; }
       #page-iuran .page-body > div:first-child { grid-template-columns: 1fr !important; gap: 10px !important; }
+      /* Modal fix mobile */
+      .modal-overlay { align-items: flex-end !important; padding: 0 !important; }
+      .modal { max-width: 100% !important; width: 100% !important; border-radius: 20px 20px 0 0 !important; max-height: 90vh !important; overflow-y: auto !important; }
+      .modal-body { max-height: 60vh !important; overflow-y: auto !important; }
     }
   </style>
 </head>
@@ -782,6 +786,10 @@ function handleResponsive() {
   const hamburger = document.querySelector('.hamburger-btn');
   if (bottomNav) bottomNav.style.display = isMobile ? 'flex' : 'none';
   if (hamburger) hamburger.style.display = isTablet ? 'flex' : 'none';
+
+  // Toggle tabel vs mobile card
+  document.querySelectorAll('.table-wrap').forEach(el => el.style.display = isMobile ? 'none' : 'block');
+  document.querySelectorAll('.mobile-list').forEach(el => el.style.display = isMobile ? 'block' : 'none');
 }
 handleResponsive();
 window.addEventListener('resize', handleResponsive);
@@ -825,7 +833,7 @@ async function loadDashboard() {
 // ==================== ANGGOTA ====================
 let allAnggota = [];
 async function loadAnggota() {
-  try { allAnggota = await dbGet('anggota'); renderAnggota(allAnggota); }
+  try { allAnggota = await dbGet('anggota'); renderAnggota(allAnggota); handleResponsive(); }
   catch(e) { showToast('Gagal memuat data anggota','error'); }
 }
 function renderAnggota(data) {
@@ -885,7 +893,7 @@ window.hapusAnggota = async (id) => {
 // ==================== KEGIATAN ====================
 let allKegiatan = [];
 async function loadKegiatan() {
-  try { allKegiatan = await dbGet('kegiatan'); renderKegiatan(allKegiatan); }
+  try { allKegiatan = await dbGet('kegiatan'); renderKegiatan(allKegiatan); handleResponsive(); }
   catch(e) { showToast('Gagal memuat kegiatan','error'); }
 }
 const statusKColor = {'Direncanakan':'badge-blue','Berlangsung':'badge-yellow','Selesai':'badge-green','Dibatalkan':'badge-red'};
@@ -988,7 +996,7 @@ window.hapusPengumuman = async (id) => {
 // ==================== IURAN ====================
 let allIuran = [];
 async function loadIuran() {
-  try { allIuran = await dbGet('iuran'); updateSummaryIuran(allIuran); renderIuran(allIuran); }
+  try { allIuran = await dbGet('iuran'); updateSummaryIuran(allIuran); renderIuran(allIuran); handleResponsive(); }
   catch(e) { showToast('Gagal memuat iuran','error'); }
 }
 function updateSummaryIuran(data) {
