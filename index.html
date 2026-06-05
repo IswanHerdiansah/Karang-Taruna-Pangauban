@@ -161,6 +161,14 @@
     .lightbox-sub { color: rgba(255,255,255,0.55); font-size: 13px; margin-top: 4px; }
     .lightbox-close { position: absolute; top: -40px; right: 0; background: none; border: none; color: #fff; font-size: 28px; cursor: pointer; }
   </style>
+  <style>
+    @media (max-width: 560px) {
+      .auth-left { display: none !important; }
+      .auth-container { flex-direction: column !important; border-radius: 0 !important; min-height: 100vh !important; width: 100% !important; max-width: 100% !important; box-shadow: none !important; }
+      .auth-right { padding: 48px 20px 32px !important; }
+      #page-iuran .page-body > div:first-child { grid-template-columns: 1fr !important; gap: 10px !important; }
+    }
+  </style>
 </head>
 <body>
 
@@ -168,7 +176,7 @@
 <div id="authScreen">
   <div class="auth-container">
     <!-- LEFT -->
-    <div class="auth-left">
+    <div class="auth-left" style="">
       <div class="auth-logo">
         <img src="images/logo.png" alt="Logo" onerror="this.style.display='none';this.parentElement.textContent='🌿'">
       </div>
