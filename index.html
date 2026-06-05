@@ -284,9 +284,12 @@
 
     <!-- TOPBAR -->
     <div class="topbar">
-      <div class="topbar-title">
-        <h1 id="pageTitle">Dashboard</h1>
-        <p id="pageSubtitle">Selamat datang di Sistem Informasi Karang Taruna</p>
+      <div style="display:flex;align-items:center;">
+        <button class="hamburger-btn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+        <div class="topbar-title">
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSubtitle">Selamat datang di Sistem Informasi Karang Taruna</p>
+        </div>
       </div>
       <div class="topbar-right">
         <div class="user-badge">
@@ -452,6 +455,37 @@
 
   </div><!-- end main-content -->
 </div><!-- end appScreen -->
+
+<!-- Sidebar overlay untuk mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- Bottom Navigation (mobile only) -->
+<div class="bottom-nav" id="bottomNav">
+  <button class="bottom-nav-item active" onclick="showPage('dashboard')" id="bn-dashboard">
+    <span class="bn-icon">📊</span>
+    <span>Dashboard</span>
+  </button>
+  <button class="bottom-nav-item" onclick="showPage('anggota')" id="bn-anggota">
+    <span class="bn-icon">👥</span>
+    <span>Anggota</span>
+  </button>
+  <button class="bottom-nav-item" onclick="showPage('kegiatan')" id="bn-kegiatan">
+    <span class="bn-icon">📅</span>
+    <span>Kegiatan</span>
+  </button>
+  <button class="bottom-nav-item" onclick="showPage('pengumuman')" id="bn-pengumuman">
+    <span class="bn-icon">📢</span>
+    <span>Pengumuman</span>
+  </button>
+  <button class="bottom-nav-item" onclick="showPage('iuran')" id="bn-iuran">
+    <span class="bn-icon">💰</span>
+    <span>Iuran</span>
+  </button>
+  <button class="bottom-nav-item" onclick="showPage('galeri')" id="bn-galeri">
+    <span class="bn-icon">🖼️</span>
+    <span>Galeri</span>
+  </button>
+</div>
 
 <!-- ==================== MODAL ANGGOTA ==================== -->
 <div class="modal-overlay" id="modalAnggota">
@@ -701,12 +735,32 @@ window.showPage = function(page) {
   document.querySelectorAll('.nav-item')[['dashboard','anggota','kegiatan','pengumuman','iuran','galeri'].indexOf(page)].classList.add('active');
   document.getElementById('pageTitle').textContent = pageTitles[page][0];
   document.getElementById('pageSubtitle').textContent = pageTitles[page][1];
+  // Sync bottom nav
+  document.querySelectorAll('.bottom-nav-item').forEach(b => b.classList.remove('active'));
+  const bn = document.getElementById('bn-' + page);
+  if (bn) bn.classList.add('active');
+  // Tutup sidebar di mobile
+  closeSidebar();
   if (page === 'dashboard') loadDashboard();
   if (page === 'anggota') loadAnggota();
   if (page === 'kegiatan') loadKegiatan();
   if (page === 'pengumuman') loadPengumuman();
   if (page === 'iuran') loadIuran();
   if (page === 'galeri') loadGaleri();
+};
+
+window.toggleSidebar = function() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('active');
+};
+
+window.closeSidebar = function() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  if (sidebar) sidebar.classList.remove('open');
+  if (overlay) overlay.classList.remove('active');
 };
 
 window.closeModal = function(id) { document.getElementById(id).classList.remove('active'); };
