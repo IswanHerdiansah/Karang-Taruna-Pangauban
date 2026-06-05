@@ -357,6 +357,7 @@
                 <tbody id="tabelAnggota"><tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-light);">Memuat data...</td></tr></tbody>
               </table>
             </div>
+            <div class="mobile-list" id="mobileAnggota"><div style="text-align:center;padding:32px;color:var(--text-light);">Memuat data...</div></div>
           </div>
         </div>
       </div>
@@ -380,6 +381,7 @@
                 <tbody id="tabelKegiatan"><tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-light);">Memuat data...</td></tr></tbody>
               </table>
             </div>
+            <div class="mobile-list" id="mobileKegiatan"><div style="text-align:center;padding:32px;color:var(--text-light);">Memuat data...</div></div>
           </div>
         </div>
       </div>
@@ -425,6 +427,7 @@
                 <tbody id="tabelIuran"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-light);">Memuat data...</td></tr></tbody>
               </table>
             </div>
+            <div class="mobile-list" id="mobileIuran"><div style="text-align:center;padding:32px;color:var(--text-light);">Memuat data...</div></div>
           </div>
         </div>
       </div>
@@ -819,8 +822,27 @@ async function loadAnggota() {
 }
 function renderAnggota(data) {
   const tb = document.getElementById('tabelAnggota');
-  if (!data.length) { tb.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">👥</div><p>Belum ada data anggota</p></div></td></tr>'; return; }
+  const ml = document.getElementById('mobileAnggota');
+  if (!data.length) {
+    tb.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">👥</div><p>Belum ada data anggota</p></div></td></tr>';
+    if(ml) ml.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>Belum ada data anggota</p></div>';
+    return;
+  }
   tb.innerHTML = data.map((a,i) => `<tr><td>${i+1}</td><td><strong>${a.nama||'-'}</strong></td><td>${a.jk||'-'}</td><td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.alamat||'-'}</td><td>${a.hp||'-'}</td><td><span class="badge badge-blue">${a.jabatan||'-'}</span></td><td><span class="badge ${a.status==='Aktif'?'badge-green':'badge-gray'}">${a.status||'-'}</span></td><td><button class="btn btn-outline btn-sm" onclick="editAnggota('${a.id}')">✏️</button> <button class="btn btn-danger btn-sm" onclick="hapusAnggota('${a.id}')">🗑️</button></td></tr>`).join('');
+  if(ml) ml.innerHTML = data.map(a => `
+    <div class="mobile-card">
+      <div class="mobile-card-title">${a.nama||'-'}</div>
+      <div class="mobile-card-row"><span>Jenis Kelamin</span><span>${a.jk||'-'}</span></div>
+      <div class="mobile-card-row"><span>Jabatan</span><span class="badge badge-blue">${a.jabatan||'-'}</span></div>
+      <div class="mobile-card-row"><span>Status</span><span class="badge ${a.status==='Aktif'?'badge-green':'badge-gray'}">${a.status||'-'}</span></div>
+      <div class="mobile-card-row"><span>No. HP</span><span>${a.hp||'-'}</span></div>
+      <div class="mobile-card-row"><span>Alamat</span><span style="text-align:right;max-width:60%;">${a.alamat||'-'}</span></div>
+      <div class="mobile-card-actions">
+        <button class="btn btn-outline btn-sm" style="flex:1;" onclick="editAnggota('${a.id}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" style="flex:1;" onclick="hapusAnggota('${a.id}')">🗑️ Hapus</button>
+      </div>
+    </div>
+  `).join('');
 }
 window.filterAnggota = () => { const q = document.getElementById('searchAnggota').value.toLowerCase(); renderAnggota(allAnggota.filter(a => (a.nama||'').toLowerCase().includes(q)||(a.jabatan||'').toLowerCase().includes(q))); };
 window.openModalAnggota = () => {
@@ -861,8 +883,27 @@ async function loadKegiatan() {
 const statusKColor = {'Direncanakan':'badge-blue','Berlangsung':'badge-yellow','Selesai':'badge-green','Dibatalkan':'badge-red'};
 function renderKegiatan(data) {
   const tb = document.getElementById('tabelKegiatan');
-  if (!data.length) { tb.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📅</div><p>Belum ada kegiatan</p></div></td></tr>'; return; }
+  const ml = document.getElementById('mobileKegiatan');
+  if (!data.length) {
+    tb.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📅</div><p>Belum ada kegiatan</p></div></td></tr>';
+    if(ml) ml.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><p>Belum ada kegiatan</p></div>';
+    return;
+  }
   tb.innerHTML = data.map((k,i) => `<tr><td>${i+1}</td><td><strong>${k.nama||'-'}</strong><br><span style="font-size:11.5px;color:var(--text-light);">${k.deskripsi?k.deskripsi.substring(0,40)+'...':''}</span></td><td>${k.tanggal||'-'}</td><td>${k.waktu||'-'}</td><td>${k.lokasi||'-'}</td><td>${k.pj||'-'}</td><td><span class="badge ${statusKColor[k.status]||'badge-gray'}">${k.status||'-'}</span></td><td><button class="btn btn-outline btn-sm" onclick="editKegiatan('${k.id}')">✏️</button> <button class="btn btn-danger btn-sm" onclick="hapusKegiatan('${k.id}')">🗑️</button></td></tr>`).join('');
+  if(ml) ml.innerHTML = data.map(k => `
+    <div class="mobile-card">
+      <div class="mobile-card-title">${k.nama||'-'}</div>
+      <div class="mobile-card-row"><span>Tanggal</span><span>${k.tanggal||'-'}</span></div>
+      <div class="mobile-card-row"><span>Waktu</span><span>${k.waktu||'-'}</span></div>
+      <div class="mobile-card-row"><span>Lokasi</span><span>${k.lokasi||'-'}</span></div>
+      <div class="mobile-card-row"><span>PJ</span><span>${k.pj||'-'}</span></div>
+      <div class="mobile-card-row"><span>Status</span><span class="badge ${statusKColor[k.status]||'badge-gray'}">${k.status||'-'}</span></div>
+      <div class="mobile-card-actions">
+        <button class="btn btn-outline btn-sm" style="flex:1;" onclick="editKegiatan('${k.id}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" style="flex:1;" onclick="hapusKegiatan('${k.id}')">🗑️ Hapus</button>
+      </div>
+    </div>
+  `).join('');
 }
 window.filterKegiatan = () => { const q=document.getElementById('searchKegiatan').value.toLowerCase(); renderKegiatan(allKegiatan.filter(k=>(k.nama||'').toLowerCase().includes(q)||(k.lokasi||'').toLowerCase().includes(q))); };
 window.openModalKegiatan = () => {
@@ -953,8 +994,28 @@ function updateSummaryIuran(data) {
 }
 function renderIuran(data) {
   const tb=document.getElementById('tabelIuran');
-  if (!data.length) { tb.innerHTML='<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">💰</div><p>Belum ada transaksi</p></div></td></tr>'; return; }
+  const ml=document.getElementById('mobileIuran');
+  if (!data.length) {
+    tb.innerHTML='<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">💰</div><p>Belum ada transaksi</p></div></td></tr>';
+    if(ml) ml.innerHTML='<div class="empty-state"><div class="empty-icon">💰</div><p>Belum ada transaksi</p></div>';
+    return;
+  }
   tb.innerHTML=data.map((d,i)=>`<tr><td>${i+1}</td><td>${d.tanggal||'-'}</td><td>${d.keterangan||'-'}</td><td><span class="badge ${d.tipe==='masuk'?'badge-green':'badge-red'}">${d.tipe==='masuk'?'💵 Masuk':'💸 Keluar'}</span></td><td style="font-weight:700;color:${d.tipe==='masuk'?'var(--primary)':'var(--danger)'};">${d.tipe==='masuk'?'+':'-'} Rp ${Number(d.jumlah||0).toLocaleString('id-ID')}</td><td>${d.nama||'-'}</td><td><button class="btn btn-outline btn-sm" onclick="editIuran('${d.id}')">✏️</button> <button class="btn btn-danger btn-sm" onclick="hapusIuran('${d.id}')">🗑️</button></td></tr>`).join('');
+  if(ml) ml.innerHTML=data.map(d=>`
+    <div class="mobile-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div class="mobile-card-title" style="margin:0;">${d.keterangan||'-'}</div>
+        <span class="badge ${d.tipe==='masuk'?'badge-green':'badge-red'}">${d.tipe==='masuk'?'💵 Masuk':'💸 Keluar'}</span>
+      </div>
+      <div class="mobile-card-row"><span>Jumlah</span><span style="font-weight:700;color:${d.tipe==='masuk'?'var(--primary)':'var(--danger)'};">${d.tipe==='masuk'?'+':'-'} Rp ${Number(d.jumlah||0).toLocaleString('id-ID')}</span></div>
+      <div class="mobile-card-row"><span>Tanggal</span><span>${d.tanggal||'-'}</span></div>
+      <div class="mobile-card-row"><span>Nama</span><span>${d.nama||'-'}</span></div>
+      <div class="mobile-card-actions">
+        <button class="btn btn-outline btn-sm" style="flex:1;" onclick="editIuran('${d.id}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" style="flex:1;" onclick="hapusIuran('${d.id}')">🗑️ Hapus</button>
+      </div>
+    </div>
+  `).join('');
 }
 window.filterIuran = () => { const tipe=document.getElementById('filterTipeIuran').value; renderIuran(tipe?allIuran.filter(d=>d.tipe===tipe):allIuran); };
 window.openModalIuran = () => {

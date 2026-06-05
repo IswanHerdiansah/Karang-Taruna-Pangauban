@@ -572,35 +572,95 @@ tbody tr:hover td { background: var(--bg); }
 }
 
 @media (max-width: 560px) {
-  .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .page-body { padding: 14px 12px 80px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .stat-card { padding: 14px; gap: 12px; }
+  .stat-icon { width: 40px; height: 40px; font-size: 18px; }
+  .stat-info h3 { font-size: 20px; }
+
+  .page-body { padding: 12px 12px 80px; }
   .form-row { grid-template-columns: 1fr; }
   .topbar-title h1 { font-size: 15px; }
   .topbar-title p { display: none; }
   .user-name { display: none; }
+  .topbar { height: 54px; }
 
-  /* Bottom nav mobile */
-  .bottom-nav {
-    display: flex;
-  }
-  #appScreen .main-content {
-    padding-bottom: 60px;
-  }
+  /* Card header mobile */
+  .card-header { flex-wrap: wrap; gap: 8px; padding: 14px 14px 10px; }
+  .card-header h2 { font-size: 13.5px; }
+  .card-header > div { width: 100%; }
+  .search-bar { min-width: unset; width: 100%; }
+  .search-bar input { width: 100%; }
 
-  /* Dashboard grid 1 kolom di mobile kecil */
+  /* Sembunyikan tabel, tampilkan card list di mobile */
+  .table-wrap { display: none; }
+  .mobile-list { display: block; }
+
+  /* Dashboard grid 1 kolom */
   #page-dashboard .page-body > div:last-child {
     grid-template-columns: 1fr !important;
   }
 
-  /* Auth mobile */
+  /* Auth mobile - sembunyikan panel kiri */
+  #authScreen {
+    align-items: flex-start;
+    padding: 0;
+  }
   .auth-container {
     flex-direction: column;
-    min-height: unset;
     border-radius: 0;
     min-height: 100vh;
+    width: 100%;
+    max-width: 100%;
+    box-shadow: none;
   }
   .auth-left { display: none; }
-  .auth-right { padding: 36px 24px; }
+  .auth-right {
+    padding: 48px 24px 32px;
+    flex: 1;
+  }
+  .auth-right h2 { font-size: 22px; margin-bottom: 4px; }
+  .auth-right > p { margin-bottom: 24px; }
+
+  /* Bottom nav */
+  .bottom-nav { display: flex; }
+  #appScreen .main-content { padding-bottom: 60px; }
+
+  /* Modal mobile */
+  .modal { max-width: 100% !important; border-radius: 20px 20px 0 0; }
+  .modal-overlay { align-items: flex-end; }
+  .modal-overlay.active .modal { transform: translateY(0); }
+}
+
+/* ---- MOBILE CARD LIST (tabel alternatif di HP) ---- */
+.mobile-list { display: none; }
+.mobile-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin: 0 14px 10px;
+  box-shadow: var(--shadow-sm);
+}
+.mobile-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+.mobile-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-mid);
+  margin-bottom: 3px;
+}
+.mobile-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
 }
 
 /* ---- HAMBURGER BUTTON ---- */
@@ -613,10 +673,11 @@ tbody tr:hover td { background: var(--bg); }
   border: none;
   cursor: pointer;
   border-radius: 8px;
-  font-size: 20px;
+  font-size: 22px;
   color: var(--text-dark);
   transition: background 0.2s;
   margin-right: 8px;
+  flex-shrink: 0;
 }
 .hamburger-btn:hover { background: var(--bg); }
 
@@ -640,19 +701,19 @@ tbody tr:hover td { background: var(--bg); }
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 6px 8px;
+  padding: 4px 2px;
   border-radius: 10px;
   cursor: pointer;
   border: none;
   background: none;
   font-family: var(--font-body);
   color: var(--text-light);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 600;
   flex: 1;
   transition: all 0.2s;
   min-width: 0;
 }
-.bottom-nav-item .bn-icon { font-size: 20px; line-height: 1; }
+.bottom-nav-item .bn-icon { font-size: 19px; line-height: 1; }
 .bottom-nav-item.active { color: var(--primary); }
 .bottom-nav-item.active .bn-icon { transform: scale(1.15); }
