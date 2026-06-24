@@ -169,8 +169,8 @@
       #page-iuran .page-body > div:first-child { grid-template-columns: 1fr !important; gap: 10px !important; }
       /* Modal fix mobile */
       .modal-overlay { align-items: flex-end !important; padding: 0 !important; }
-      .modal { max-width: 100% !important; width: 100% !important; border-radius: 20px 20px 0 0 !important; max-height: 90vh !important; overflow-y: auto !important; }
-      .modal-body { max-height: 60vh !important; overflow-y: auto !important; }
+      .modal { max-width: 100% !important; width: 100% !important; border-radius: 20px 20px 0 0 !important; max-height: 92dvh !important; max-height: 92vh !important; overflow: visible !important; }
+      .modal-body { max-height: 65dvh !important; max-height: 65vh !important; overflow-y: auto !important; }
     }
   </style>
 </head>
@@ -190,7 +190,7 @@
         <div class="auth-feat-item"><span class="auth-feat-dot"></span> Manajemen Data Anggota</div>
         <div class="auth-feat-item"><span class="auth-feat-dot"></span> Jadwal Kegiatan</div>
         <div class="auth-feat-item"><span class="auth-feat-dot"></span> Pengumuman Digital</div>
-        <div class="auth-feat-item"><span class="auth-feat-dot"></span> Pengelolaan Iuran Kas</div>
+        <div class="auth-feat-item"><span class="auth-feat-dot"></span> Laporan Keuangan</div>
         <div class="auth-feat-item"><span class="auth-feat-dot"></span> Galeri Dokumentasi</div>
       </div>
     </div>
@@ -279,7 +279,7 @@
         <span class="nav-icon">📢</span> Pengumuman
       </a>
       <a class="nav-item" onclick="showPage('iuran')" href="#">
-        <span class="nav-icon">💰</span> Iuran Kas
+        <span class="nav-icon">💰</span> Laporan Keuangan
       </a>
       <a class="nav-item" onclick="showPage('galeri')" href="#">
         <span class="nav-icon">🖼️</span> Galeri
@@ -494,7 +494,7 @@
   </button>
   <button class="bottom-nav-item" onclick="showPage('iuran')" id="bn-iuran">
     <span class="bn-icon">💰</span>
-    <span>Iuran</span>
+    <span>Keuangan</span>
   </button>
   <button class="bottom-nav-item" onclick="showPage('galeri')" id="bn-galeri">
     <span class="bn-icon">🖼️</span>
@@ -592,12 +592,17 @@
       <input type="hidden" id="editIdGaleri">
       <div class="form-group"><label>Judul Foto *</label><input type="text" id="gJudul" class="form-control" placeholder="Contoh: Kerja Bakti RT 01"></div>
       <div class="form-group">
-        <label>URL Foto *</label>
-        <input type="url" id="gUrl" class="form-control" placeholder="https://..." oninput="previewGaleriImg()">
-        <p style="font-size:11.5px;color:var(--text-light);margin-top:5px;">Upload ke Google Drive/Imgur lalu paste URL-nya di sini</p>
+        <label>Foto *</label>
+        <div id="gFilePickerArea" onclick="document.getElementById('gFileFoto').click()" style="border:2px dashed var(--border);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;background:#fafbfc;transition:border-color 0.2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
+          <div style="font-size:32px;margin-bottom:8px;">📁</div>
+          <p style="font-size:13px;color:var(--text-mid);font-weight:600;">Klik untuk pilih foto</p>
+          <p style="font-size:11.5px;color:var(--text-light);margin-top:4px;">JPG, PNG, WEBP — maks. 5MB</p>
+        </div>
+        <input type="file" id="gFileFoto" accept="image/*" style="display:none;" onchange="previewGaleriImg(this)">
       </div>
-      <div id="gImgPreviewWrap" style="display:none;margin-bottom:12px;">
-        <img id="gImgPreview" src="" alt="Preview" style="width:100%;height:180px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">
+      <div id="gImgPreviewWrap" style="display:none;margin-bottom:12px;position:relative;">
+        <img id="gImgPreview" src="" alt="Preview" style="width:100%;height:200px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">
+        <button type="button" onclick="hapusPreviewGaleri()" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.55);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
       </div>
       <div class="form-row">
         <div class="form-group"><label>Kategori</label><select id="gKategori" class="form-control"><option value="kegiatan">Kegiatan</option><option value="rapat">Rapat</option><option value="sosial">Sosial</option><option value="olahraga">Olahraga</option><option value="lainnya">Lainnya</option></select></div>
@@ -739,7 +744,7 @@ const pageTitles = {
   anggota: ['Data Anggota', 'Kelola daftar anggota Karang Taruna'],
   kegiatan: ['Jadwal Kegiatan', 'Kelola agenda dan kegiatan organisasi'],
   pengumuman: ['Pengumuman', 'Kelola informasi dan pengumuman organisasi'],
-  iuran: ['Iuran Kas', 'Kelola keuangan dan kas organisasi'],
+  iuran: ['Laporan Keuangan', 'Kelola keuangan dan kas organisasi'],
   galeri: ['Galeri Foto', 'Dokumentasi kegiatan Karang Taruna']
 };
 
@@ -1078,25 +1083,87 @@ window.filterGaleri = () => {
   renderGaleri(allGaleri.filter(f=>(!q||(f.judul||'').toLowerCase().includes(q)||(f.keterangan||'').toLowerCase().includes(q))&&(!kat||f.kategori===kat)));
 };
 window.openModalGaleri = () => {
-  ['editIdGaleri','gJudul','gUrl','gKet','gTanggal'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('gKategori').value='kegiatan'; document.getElementById('gImgPreviewWrap').style.display='none';
-  document.getElementById('titleModalGaleri').textContent='Upload Foto'; document.getElementById('modalGaleri').classList.add('active');
+  ['editIdGaleri','gJudul','gKet','gTanggal'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('gFileFoto').value='';
+  document.getElementById('gKategori').value='kegiatan';
+  document.getElementById('gImgPreviewWrap').style.display='none';
+  document.getElementById('gImgPreview').src='';
+  document.getElementById('gImgPreview').removeAttribute('data-existing-url');
+  document.getElementById('gFilePickerArea').style.display='block';
+  document.getElementById('titleModalGaleri').textContent='Upload Foto';
+  document.getElementById('modalGaleri').classList.add('active');
 };
 window.editGaleri = (id) => {
   const f=allGaleri.find(x=>x.id===id); if(!f) return;
-  document.getElementById('editIdGaleri').value=id; document.getElementById('gJudul').value=f.judul||''; document.getElementById('gUrl').value=f.url||'';
-  document.getElementById('gKategori').value=f.kategori||'kegiatan'; document.getElementById('gTanggal').value=f.tanggal||''; document.getElementById('gKet').value=f.keterangan||'';
-  if (f.url) { document.getElementById('gImgPreview').src=f.url; document.getElementById('gImgPreviewWrap').style.display='block'; }
-  document.getElementById('titleModalGaleri').textContent='Edit Foto'; document.getElementById('modalGaleri').classList.add('active');
+  document.getElementById('editIdGaleri').value=id;
+  document.getElementById('gJudul').value=f.judul||'';
+  document.getElementById('gKategori').value=f.kategori||'kegiatan';
+  document.getElementById('gTanggal').value=f.tanggal||'';
+  document.getElementById('gKet').value=f.keterangan||'';
+  document.getElementById('gFileFoto').value='';
+  const previewImg = document.getElementById('gImgPreview');
+  const previewWrap = document.getElementById('gImgPreviewWrap');
+  if (f.url) {
+    previewImg.src = f.url;
+    previewImg.setAttribute('data-existing-url', f.url);
+    previewWrap.style.display = 'block';
+    document.getElementById('gFilePickerArea').style.display = 'none';
+  } else {
+    previewWrap.style.display = 'none';
+    previewImg.removeAttribute('data-existing-url');
+    document.getElementById('gFilePickerArea').style.display = 'block';
+  }
+  document.getElementById('titleModalGaleri').textContent='Edit Foto';
+  document.getElementById('modalGaleri').classList.add('active');
 };
-window.previewGaleriImg = () => {
-  const url=document.getElementById('gUrl').value.trim(), wrap=document.getElementById('gImgPreviewWrap'), img=document.getElementById('gImgPreview');
-  if (url) { img.src=url; wrap.style.display='block'; } else { wrap.style.display='none'; }
+window.previewGaleriImg = (input) => {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { showToast('Ukuran foto maks. 5MB', 'error'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    document.getElementById('gImgPreview').src = e.target.result;
+    document.getElementById('gImgPreview').removeAttribute('data-existing-url');
+    document.getElementById('gImgPreviewWrap').style.display = 'block';
+    document.getElementById('gFilePickerArea').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+};
+window.hapusPreviewGaleri = () => {
+  document.getElementById('gFileFoto').value = '';
+  document.getElementById('gImgPreview').src = '';
+  document.getElementById('gImgPreview').removeAttribute('data-existing-url');
+  document.getElementById('gImgPreviewWrap').style.display = 'none';
+  document.getElementById('gFilePickerArea').style.display = 'block';
 };
 window.simpanGaleri = async () => {
-  const id=document.getElementById('editIdGaleri').value, judul=document.getElementById('gJudul').value.trim(), url=document.getElementById('gUrl').value.trim();
-  if (!judul||!url) { showToast('Judul dan URL foto wajib diisi','error'); return; }
-  const data={judul,url,kategori:document.getElementById('gKategori').value,tanggal:document.getElementById('gTanggal').value,keterangan:document.getElementById('gKet').value.trim()};
+  const id = document.getElementById('editIdGaleri').value;
+  const judul = document.getElementById('gJudul').value.trim();
+  const fileInput = document.getElementById('gFileFoto');
+  const existingUrl = document.getElementById('gImgPreview').getAttribute('data-existing-url') || '';
+  const hasNewFile = fileInput.files && fileInput.files[0];
+
+  if (!judul) { showToast('Judul foto wajib diisi', 'error'); return; }
+  if (!hasNewFile && !existingUrl) { showToast('Pilih foto terlebih dahulu', 'error'); return; }
+
+  let url = existingUrl;
+
+  if (hasNewFile) {
+    url = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(fileInput.files[0]);
+    });
+  }
+
+  const data = {
+    judul,
+    url,
+    kategori: document.getElementById('gKategori').value,
+    tanggal: document.getElementById('gTanggal').value,
+    keterangan: document.getElementById('gKet').value.trim()
+  };
   try {
     if (id) { await dbUpdate('galeri',id,data); showToast('Foto diperbarui','success'); }
     else { await dbPush('galeri',data); showToast('Foto ditambahkan','success'); }

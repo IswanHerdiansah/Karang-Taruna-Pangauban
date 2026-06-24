@@ -418,6 +418,10 @@ tbody tr:hover td { background: var(--bg); }
   border-radius: var(--radius-lg);
   width: 100%;
   max-width: 480px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
   box-shadow: var(--shadow-lg);
   transform: translateY(20px);
   transition: transform 0.25s;
@@ -431,6 +435,7 @@ tbody tr:hover td { background: var(--bg); }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
 }
 
 .modal-header h3 { font-size: 16px; font-weight: 700; }
@@ -448,7 +453,7 @@ tbody tr:hover td { background: var(--bg); }
 
 .modal-close:hover { background: var(--bg); color: var(--text-dark); }
 
-.modal-body { padding: 20px 24px; }
+.modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
 
 .modal-footer {
   padding: 14px 24px 20px;
@@ -456,6 +461,7 @@ tbody tr:hover td { background: var(--bg); }
   gap: 10px;
   justify-content: flex-end;
   border-top: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 /* ---- FORM ---- */
